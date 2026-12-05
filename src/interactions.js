@@ -1,3 +1,4 @@
+
 import { Constants } from './constants.js';
 import { searchProducts } from './product-service.js';
 import { createProductModal, formatPrice } from './product-modal.js';
@@ -95,6 +96,16 @@ export function setupSearch({ searchForm, searchInput, resultNote, productGrid, 
     try {
       const result = await searchProducts(query, controller.signal, page);
       if (controller.signal.aborted) return;
+
+      // META PIXEL PETROMAQ - EVENTO SEARCH
+      if (page === 1 && typeof window.fbq === 'function') {
+        try {
+          window.fbq('track', 'Search');
+        } catch (error) {
+          console.warn('Meta Pixel:', error);
+        }
+      }
+
       productGrid.append(...result.items.map(product => resultCard(product, openProduct)));
       count += result.items.length;
       nextPage = result.nextPage;
